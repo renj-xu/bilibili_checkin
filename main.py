@@ -3,7 +3,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from loguru import logger
 from bilibili import BilibiliTask
-from push import format_push_message, send_to_pushplus
+from push import format_push_message, send_to_pushplus, send_to_serverchan
 
 class BeijingFormatter:
     @staticmethod
@@ -170,13 +170,19 @@ def main():
         if account_failed:
             any_failed = True
 
-    if config["PUSH_PLUS_TOKEN"] and all_results:
+    sc_key = os.environ.get("SC_SENDKEY", "").strip()
+    if sc_key and all_results:
+        logger.info('准备发送 ServerChan 推送通知...')
+        title = "Bilibili 任务通知"
+        content = format_push_message(all_results)
+        send_to_serverchan(sc_key, title, content)
+    elif config["PUSH_PLUS_TOKEN"] and all_results:
         logger.info('准备发送推送通知...')
         title = "Bilibili 任务通知"
         content = format_push_message(all_results)
         send_to_pushplus(config["PUSH_PLUS_TOKEN"], title, content)
     else:
-        logger.info('未配置 PUSH_PLUS_TOKEN，跳过推送。')
+        logger.info('未配置推送 Token，跳过推送。')
 
     # 所有账号执行完毕，统一输出最终执行结果
     if any_failed:

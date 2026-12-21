@@ -28,6 +28,7 @@ jobs:
         env:
           # 必需的环境变量
           BILIBILI_COOKIE: ${{ secrets.BILIBILI_COOKIE }}
+          SC_SENDKEY: ${{ secrets.SC_SENDKEY }}
           
           # 可选的环境变量
           PUSH_PLUS_TOKEN: ${{ secrets.PUSH_PLUS_TOKEN }}

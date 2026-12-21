@@ -38,3 +38,14 @@ def send_to_pushplus(token, title, content):
             logger.error(f'PushPlus 推送失败: {res.json().get("msg", "未知错误")}')
     except Exception as e:
         logger.error(f'PushPlus 推送异常: {e}')
+
+def send_to_serverchan(key, title, content):
+    url = f"https://sctapi.ftqq.com/{key}.send"
+    try:
+        res = requests.post(url, data={"title": title[:32], "desp": content}, timeout=30)
+        if res.json().get('code') == 0:
+            logger.info('ServerChan 推送成功！')
+        else:
+            logger.error(f'ServerChan 推送失败: {res.json().get("message", "未知错误")}')
+    except Exception as e:
+        logger.error(f'ServerChan 推送异常: {e}')
