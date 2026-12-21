@@ -21,6 +21,22 @@ def format_push_message(all_results):
             
         if user_info:
             content.append(f"- **硬币余额**: {user_info['money']}")
+            gained = result.get('exp_gained')
+            if gained is not None:
+                content.append(f"- **今日获得经验**: {'+' if gained >= 0 else ''}{gained}")
+            li = user_info.get('level_info') or {}
+            lv = li.get('current_level')
+            exp = li.get('current_exp') or 0
+            nxt = li.get('next_exp') or 0
+            if lv is not None and nxt and nxt > 0:
+                gap = max(nxt - exp, 0)
+                pct = min(exp * 100 // nxt, 100)
+                content.append(
+                    f"- **升级进度**: Lv.{lv} → Lv.{lv+1} 还差 {gap:,} 经验"
+                    f"（当前 {exp:,} / {nxt:,}，已 {pct}%）"
+                )
+            elif lv is not None:
+                content.append(f"- **升级进度**: Lv.{lv}，已达最高等级（当前 {exp:,} 经验）")
     
     beijing_time = datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M:%S')
     content.append(f"\n> 报告时间: {beijing_time}")

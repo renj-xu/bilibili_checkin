@@ -124,9 +124,16 @@ def main():
         masked_account_name = None
         logger.info(f"=== 账号{i} 任务完成情况 ===")
         bili = BilibiliTask(cookie)
+        pre_info = bili.get_user_info()
+        pre_exp = (pre_info.get('level_info') or {}).get('current_exp') if pre_info else None
         tasks_result, user_info = run_all_tasks_for_account(bili, config)
         final_user_info = bili.get_user_info() if user_info else None
-        all_results.append({'account_index': i, 'tasks': tasks_result, 'user_info': final_user_info})
+        exp_gained = None
+        if pre_exp is not None and final_user_info:
+            post_exp = (final_user_info.get('level_info') or {}).get('current_exp')
+            if post_exp is not None:
+                exp_gained = post_exp - pre_exp
+        all_results.append({'account_index': i, 'tasks': tasks_result, 'user_info': final_user_info, 'exp_gained': exp_gained})
 
         # 账号任务成功标志
         account_failed = False
