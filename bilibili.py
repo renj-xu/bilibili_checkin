@@ -143,7 +143,7 @@ class BilibiliTask:
                 return -1, data.get('message', '会员中心查询失败')
             d = data.get('data') or {}
             vip = d.get('vip_info') or {}
-            if int(vip.get('status', 0) or 0) != 1:
+            if int(vip.get('vip_status', 0) or 0) != 1:
                 return -2, '非大会员或已过期'
             state = (d.get('experience') or {}).get('state')
             return int(state), ''
