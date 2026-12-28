@@ -131,3 +131,38 @@ class BilibiliTask:
             return False, data.get('message', '漫画签到失败')
         except Exception as e:
             return False, str(e)
+
+    def get_vip_experience_state(self):
+        """查询大会员等级加速包当日状态: 0可领 1已领 2未满足观看条件 -1查询异常 -2资格不足"""
+        url = 'https://api.bilibili.com/x/vip/web/vip_center/v2'
+        params = {'is_selected': 'false', 'select_modules': 'VipExclusive'}
+        try:
+            res = requests.get(url, headers=self.headers, params=params)
+            data = res.json()
+            if data.get('code') != 0:
+                return -1, data.get('message', '会员中心查询失败')
+            d = data.get('data') or {}
+            vip = d.get('vip_info') or {}
+            if int(vip.get('status', 0) or 0) != 1:
+                return -2, '非大会员或已过期'
+            state = (d.get('experience') or {}).get('state')
+            return int(state), ''
+        except Exception as e:
+            return -1, str(e)
+
+    def vip_experience_add(self):
+        """领取大会员每日经验包(+10)，需先观看视频1分钟"""
+        url = 'https://api.bilibili.com/x/vip/experience/add'
+        try:
+            res = requests.post(url, headers=self.headers, data={'csrf': self.csrf})
+            data = res.json()
+            d = data.get('data') or {}
+            if data.get('code') == 0 and d.get('is_grant'):
+                return True, '会员经验包领取成功(+10)'
+            if data.get('code') == 69198 or d.get('type') == 9 and d.get('is_grant'):
+                return True, '今日已领取'
+            if data.get('code') == 0:
+                return False, '受理但经验稍后到账(系统维护)' if d.get('type') not in (None, 0) else '领取结果待确认'
+            return False, data.get('message', '领取失败')
+        except Exception as e:
+            return False, str(e)
