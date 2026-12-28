@@ -1,4 +1,5 @@
 import os
+import random
 import sys
 from datetime import datetime, timedelta, timezone
 from loguru import logger
@@ -28,7 +29,18 @@ def mask_uid(uid: str) -> str:
     return uid_str[:2] + '*' * (len(uid_str) - 2)
 
 def execute_coin_task(bili, user_info, config):
-    coins_to_add = int(config.get('COIN_ADD_NUM'))
+    raw_num = str(config.get('COIN_ADD_NUM', '1')).strip()
+    if '-' in raw_num:
+        try:
+            lo, hi = raw_num.split('-', 1)
+            lo, hi = max(int(lo), 0), max(int(hi), int(lo))
+            coins_to_add = random.randint(lo, hi)
+            logger.info(f"今日随机投币数量: {coins_to_add} 枚（区间 {lo}-{hi}）")
+        except ValueError:
+            logger.warning(f"COIN_ADD_NUM 区间格式无效: {raw_num}，按 1 枚执行")
+            coins_to_add = 1
+    else:
+        coins_to_add = int(raw_num or '1')
     if coins_to_add <= 0:
         return True, "配置为0，跳过"
     
