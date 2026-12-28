@@ -53,9 +53,15 @@ def execute_coin_task(bili, user_info, config):
     if config.get('COIN_VIDEO_SOURCE') == 'ranking':
         video_list = bili.get_ranking_videos()
         logger.info("获取排行榜视频作为投币目标。")
+        if not video_list:
+            video_list = bili.get_dynamic_videos()
+            logger.info("排行榜为空，自动回退到动态视频。")
     else:
         video_list = bili.get_dynamic_videos()
         logger.info("获取动态视频作为投币目标。")
+        if not video_list:
+            video_list = bili.get_ranking_videos()
+            logger.info("动态视频为空，自动回退到排行榜视频。")
 
     if not video_list:
         return False, "无法获取视频列表"
