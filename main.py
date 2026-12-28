@@ -107,6 +107,18 @@ def run_all_tasks_for_account(bili, config):
 
     tasks_result['观看视频'] = bili.watch_video(bvid_for_task)
 
+    if 'vip_exp' in tasks_to_run:
+        # 放在观看视频之后，满足"看视频1分钟"前置条件
+        state, msg = bili.get_vip_experience_state()
+        if state == 0:
+            tasks_result['会员经验包'] = bili.vip_experience_add()
+        elif state == 1:
+            tasks_result['会员经验包'] = (True, '今日已领取')
+        elif state == 2:
+            tasks_result['会员经验包'] = (False, '未满足观看视频条件(需看满1分钟)')
+        else:
+            tasks_result['会员经验包'] = (False, msg or '资格/状态异常')
+
     return tasks_result, user_info
 
 def main():
