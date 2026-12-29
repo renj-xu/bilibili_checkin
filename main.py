@@ -116,6 +116,10 @@ def run_all_tasks_for_account(bili, config):
     if 'vip_exp' in tasks_to_run:
         # 放在观看视频之后，满足"看视频1分钟"前置条件
         state, msg = bili.get_vip_experience_state()
+        if state == 2:
+            # 未满足观看条件：补一次120秒心跳后重查（单次30秒心跳B站不计数）
+            bili.watch_video(bvid_for_task)
+            state, msg = bili.get_vip_experience_state()
         if state == 0:
             tasks_result['会员经验包'] = bili.vip_experience_add()
         elif state == 1:
