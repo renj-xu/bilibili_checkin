@@ -100,7 +100,7 @@ class BilibiliTask:
 
     def watch_video(self, bvid):
         url = 'https://api.bilibili.com/x/click-interface/web/heartbeat'
-        data = {'bvid': bvid, 'played_time': 30, 'csrf': self.csrf}
+        data = {'bvid': bvid, 'played_time': 120, 'csrf': self.csrf}
         try:
             res = requests.post(url, headers=self.headers, data=data)
             data = res.json()
